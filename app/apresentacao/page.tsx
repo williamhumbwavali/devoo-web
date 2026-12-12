@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, CircleDollarSign, Clock3, ReceiptText, ShieldCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, CircleDollarSign, Clock3, Download, ReceiptText, ShieldCheck, Smartphone, Users, Wallet } from "lucide-react";
 import Brand from "@/components/Brand";
 import type { Metadata } from "next";
 
@@ -27,6 +27,7 @@ export default function ApresentacaoPage() {
     <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
       <Link href="/apresentacao" aria-label="Devoo, início"><Brand className="!h-9" /></Link>
       <nav className="flex items-center gap-2 sm:gap-5">
+        <a href="#instalar" className="hidden text-sm text-ink/65 hover:text-ink sm:inline">Instalar app</a>
         <a href="#como-funciona" className="hidden text-sm text-ink/65 hover:text-ink sm:inline">Como funciona</a>
         <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-white">Entrar</Link>
         <Link href="/registro" className="btn btn-dark !px-3 !py-2 sm:!px-4">Criar conta <ArrowUpRight size={15} /></Link>
@@ -62,6 +63,35 @@ export default function ApresentacaoPage() {
           </div>
         </div>
         <div className="relative -mt-4 ml-auto flex w-fit items-center gap-2 rounded-2xl border border-[#DDE6DD] bg-white px-4 py-3 shadow-lg sm:mr-5"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#BDE8A5]"><Users size={17} /></span><span className="text-xs text-ink/55"><b className="block text-sm text-ink">Pessoas e pagamentos</b>Tudo ligado a cada dívida</span></div>
+      </div>
+    </section>
+
+    <section id="instalar" className="border-y border-[#DDE6DD] bg-[#E8F0EA]">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
+        <div className="max-w-xl">
+          <p className="text-sm font-medium text-[#28765D]">Leve a Devoo consigo</p>
+          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-[-.05em] sm:text-4xl">Instale no seu telefone</h2>
+          <p className="mt-3 text-sm leading-6 text-ink/60">Escolha a opção para o seu aparelho. No iPhone, a Devoo é adicionada pelo Safari como app web.</p>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <article className="flex flex-col items-start rounded-2xl bg-[#193D33] p-6 text-white sm:p-7">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-[#BDE8A5]"><Download size={21} /></span>
+            <h3 className="mt-5 text-xl font-semibold">Android</h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-white/70">Baixe o APK e abra o ficheiro no telefone para instalar a Devoo.</p>
+            <a href="/downloads/devoo.apk" download="Devoo.apk" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#BDE8A5] px-4 text-sm font-semibold text-[#193D33] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              Baixar APK <Download size={16} />
+            </a>
+            <span className="mt-3 text-xs text-white/55">Instalação direta · ficheiro APK</span>
+          </article>
+
+          <article className="flex flex-col items-start rounded-2xl border border-[#D5E0D6] bg-white p-6 sm:p-7">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#E8F0EA] text-[#193D33]"><Smartphone size={21} /></span>
+            <h3 className="mt-5 text-xl font-semibold">iPhone e iPad</h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-ink/60">Abra a Devoo no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p>
+            <a href="/" className="btn btn-dark mt-6 h-11 !px-4">Abrir Devoo <ArrowUpRight size={16} /></a>
+            <span className="mt-3 text-xs text-ink/45">Abre como app, sem precisar da App Store.</span>
+          </article>
+        </div>
       </div>
     </section>
 
