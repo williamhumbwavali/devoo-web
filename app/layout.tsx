@@ -1,9 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import Shell from "@/components/Shell";
-export const metadata: Metadata = { title: "Devoo · gestão de dívidas", description: "Organize o que tem a receber e a pagar com a Devoo." };
+import PwaRegister from "@/components/PwaRegister";
+
+export const metadata: Metadata = {
+  title: "Devoo · gestão de dívidas",
+  description: "Organize o que tem a receber e a pagar com a Devoo.",
+  manifest: "/manifest.webmanifest",
+  applicationName: "Devoo",
+  appleWebApp: { capable: true, title: "Devoo", statusBarStyle: "default" },
+  icons: { icon: "/devoo-mark.png", apple: "/devoo-mark.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f172a",
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="pt"><body><StoreProvider><Shell>{children}</Shell></StoreProvider></body></html>;
+  return <html lang="pt"><body><PwaRegister /><StoreProvider><Shell>{children}</Shell></StoreProvider></body></html>;
 }

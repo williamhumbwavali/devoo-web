@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Sem ligação · Devoo</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #f8fafc; color: #0f172a; }
+      main { max-width: 26rem; padding: 2rem; text-align: center; }
+      img { width: 4rem; height: 4rem; object-fit: contain; }
+      h1 { margin: 1.25rem 0 .5rem; font-size: 1.5rem; }
+      p { color: #475569; line-height: 1.6; }
+      button { margin-top: 1rem; border: 0; border-radius: .75rem; padding: .75rem 1rem; background: #0f172a; color: white; font: inherit; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/devoo-mark.png" alt="Devoo" />
+      <h1>Você está sem ligação</h1>
+      <p>Conecte-se à internet e tente novamente para acessar a Devoo.</p>
+      <button onclick="location.reload()">Tentar novamente</button>
+    </main>
+  </body>
+</html>
