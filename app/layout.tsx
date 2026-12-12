@@ -11,7 +11,13 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   applicationName: "Devoo",
   appleWebApp: { capable: true, title: "Devoo", statusBarStyle: "default" },
-  icons: { icon: "/devoo-mark.png", apple: "/devoo-mark.png" },
+  icons: {
+    icon: [
+      { url: "/icons/devoo-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/devoo-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/devoo-192.png",
+  },
 };
 
 export const viewport: Viewport = {
