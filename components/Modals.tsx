@@ -116,12 +116,14 @@ function DebtDetail() {
 
 function ConfirmDelete() {
   const { ui, setUI, debts, people, deleteDebt } = useStore();
+  const [reason,setReason]=useState("");
   const d = debts.find((x) => x.id === ui.confirmDelete); const close = () => setUI({ confirmDelete: undefined });
   if (!d) return null;
   return (
-    <Modal open onClose={close} a="Eliminar" b="dívida?">
-      <p className="mb-6 text-sm text-ink/70">A dívida de <b>{people.find((p) => p.id === d.personId)?.name}</b> ({kz(d.amount)}) e o respetivo histórico de pagamentos serão eliminados. Esta ação não pode ser revertida.</p>
-      <div className="flex justify-end gap-2"><button className="btn btn-ghost" onClick={close}>Cancelar</button><button className="btn bg-late text-white hover:brightness-95" onClick={async () => { if (await deleteDebt(d.id)) close(); }}>Eliminar dívida</button></div>
+    <Modal open onClose={close} a="Cancelar" b="dívida?">
+      <p className="mb-4 text-sm text-ink/70">A dívida de <b>{people.find((p) => p.id === d.personId)?.name}</b> ({kz(d.amount)}) será cancelada. O histórico de pagamentos e alterações será preservado.</p>
+      <label className="label">Motivo do cancelamento<input className="input mb-5" value={reason} maxLength={1000} onChange={e=>setReason(e.target.value)} placeholder="Indique por que deixou de ser válida"/></label>
+      <div className="flex justify-end gap-2"><button className="btn btn-ghost" onClick={close}>Voltar</button><button disabled={reason.trim().length<3} className="btn bg-late text-white hover:brightness-95" onClick={async () => { if (await deleteDebt(d.id,reason)) close(); }}>Cancelar dívida</button></div>
     </Modal>
   );
 }

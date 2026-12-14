@@ -1,0 +1,11 @@
+"use client";
+import { FormEvent, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { apiRequest } from '@/lib/api';
+
+export default function ResetForm() {
+  const params = useSearchParams(); const router = useRouter(); const token = params.get('token') || '';
+  const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
+  async function submit(e: FormEvent) { e.preventDefault(); setError(''); if (password !== confirm) { setError('As palavras-passe não coincidem.'); return; } setBusy(true); try { await apiRequest('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }); setDone(true); window.setTimeout(() => router.replace('/login'), 2200); } catch (err) { setError(err instanceof Error ? err.message : 'Link inválido ou expirado.'); } finally { setBusy(false); } }
+  return <section className="w-full max-w-md rounded-[28px] border border-[#E5EAE5] bg-white p-7 sm:p-9"><h1 className="text-3xl font-semibold tracking-tight">{done ? 'Palavra-passe atualizada' : 'Definir nova palavra-passe'}</h1>{done ? <p className="mt-3 text-sm text-ink/60">Já pode entrar com a nova palavra-passe. A redirecionar…</p> : <form onSubmit={submit} className="mt-6 space-y-4">{!token&&<p role="alert" className="rounded-xl bg-[#FCEBE8] p-3 text-sm text-late">Este link não contém um token válido. Peça uma nova recuperação.</p>}<label className="block"><span className="label">Nova palavra-passe</span><input className="input" type="password" minLength={8} maxLength={128} autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label><label className="block"><span className="label">Repetir palavra-passe</span><input className="input" type="password" minLength={8} maxLength={128} autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>{error && <p role="alert" className="text-sm text-late">{error}</p>}<button className="btn btn-dark w-full" disabled={busy || !token}>{busy ? 'A guardar…' : 'Guardar nova palavra-passe'}</button></form>}</section>;
+}

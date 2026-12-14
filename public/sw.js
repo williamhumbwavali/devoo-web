@@ -1,4 +1,4 @@
-const CACHE_NAME = "devoo-static-v1";
+const CACHE_NAME = "devoo-static-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/devoo-mark.png") {
+  if (url.pathname === "/devoo-mark.png") {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;

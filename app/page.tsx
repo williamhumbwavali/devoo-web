@@ -1,16 +1,18 @@
 "use client";
 import { useMemo } from "react";
-import { CalendarClock, Plus } from "lucide-react";
+import { CalendarClock, Plus, Building2, ArrowUpRight } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { fdate, kz, paidOf, remainingOf, statusOf } from "@/lib/utils";
 import { Empty, Progress, StatusBadge, Title, TypeBadge } from "@/components/ui";
+import Link from "next/link";
 
 export default function Dashboard() {
-  const { debts, people, setUI } = useStore();
+  const { debts, people, setUI,organizationDebts,managedBusiness } = useStore();
   const m = useMemo(() => {
     const open = debts.filter((d) => remainingOf(d) > 0);
     const sum = (a: typeof debts) => a.reduce((s, d) => s + remainingOf(d), 0);
-    const receber = sum(open.filter((d) => d.type === "receber")), pagar = sum(open.filter((d) => d.type === "pagar"));
+    const receber = sum(open.filter((d) => d.type === "receber"))+managedBusiness.totalReceivable, pagar = sum(open.filter((d) => d.type === "pagar"))+organizationDebts.reduce((n,o)=>n+o.totalDue,0);
+    const totalReceived=debts.filter(d=>d.type==='receber').reduce((n,d)=>n+paidOf(d),0)+managedBusiness.totalReceived;const totalPaid=debts.filter(d=>d.type==='pagar').reduce((n,d)=>n+paidOf(d),0)+organizationDebts.reduce((n,o)=>n+o.payments.filter(p=>p.status==='confirmed').reduce((s,p)=>s+Number(p.amount),0),0);
     const late = open.filter((d) => statusOf(d) === "atraso");
     const pend = open.filter((d) => statusOf(d) !== "atraso");
     const upcoming = open.filter((d) => d.dueDate).sort((a, b) => a.dueDate!.localeCompare(b.dueDate!)).slice(0, 5);
@@ -20,8 +22,9 @@ export default function Dashboard() {
       ...debts.map((d) => ({ k: "c" + d.id, date: d.createdAt, text: `Dívida registada · ${kz(d.amount)}`, d })),
     ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
     const byPerson = people.map((p) => ({ p, v: sum(open.filter((d) => d.personId === p.id)) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 4);
-    return { receber, pagar, late, pend, upcoming, latest, activity, byPerson, paid: debts.filter((d) => remainingOf(d) === 0).length, sum };
-  }, [debts, people]);
+    const orgOverdue=organizationDebts.reduce((n,o)=>n+o.invoices.filter(i=>i.status==='overdue').length,0);const orgPending=organizationDebts.reduce((n,o)=>n+o.invoices.filter(i=>['pending','partially_paid'].includes(i.status)).length,0);const orgPaid=organizationDebts.reduce((n,o)=>n+o.paid,0);const orgPendingAmount=organizationDebts.reduce((n,o)=>n+o.totalPending,0);
+    return { receber, pagar,totalReceived,totalPaid, late, pend, upcoming, latest, activity, byPerson, paid: debts.filter((d) => statusOf(d)==='paga').length+orgPaid,lateCount:late.length+orgOverdue,pendingCount:pend.length+orgPending,pendingAmount:sum(pend)+orgPendingAmount, sum };
+  }, [debts, people,organizationDebts,managedBusiness]);
   const name = (id: string) => people.find((p) => p.id === id)?.name ?? "—";
   const maxUp = Math.max(1, ...m.upcoming.map(remainingOf));
   const maxP = Math.max(1, ...m.byPerson.map((x) => x.v));
@@ -38,11 +41,13 @@ export default function Dashboard() {
         <button onClick={() => setUI({ form: { open: true } })} className="btn btn-dark"><Plus size={16} />Nova dívida</button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[["Dívidas pendentes", m.pend.length, kz(m.sum(m.pend))], ["Em atraso", m.late.length, kz(m.sum(m.late))], ["Liquidadas", m.paid, "totalmente pagas"]].map(([t, n, s]) => (
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {[['Total recebido',kz(m.totalReceived),''],['Total pago',kz(m.totalPaid),''],["Dívidas pendentes", m.pendingCount, kz(m.pendingAmount)], ["Em atraso", m.lateCount, kz(m.sum(m.late)+organizationDebts.reduce((n,o)=>n+o.totalOverdue,0)+managedBusiness.totalOverdue)], ["Liquidadas", m.paid, "registos totalmente pagos"]].map(([t, n, s]) => (
           <div key={t as string} className="card flex items-center justify-between"><div><div className="text-sm text-ink/55">{t}</div><div className="mt-1 text-xs text-ink/40">{s}</div></div><div className={`text-4xl font-semibold ${t === "Em atraso" && (n as number) > 0 ? "text-late" : ""}`}>{n}</div></div>
         ))}
       </div>
+
+      {organizationDebts.length>0&&<section className="space-y-3"><div className="flex items-end justify-between gap-3"><Title a="Cobranças de" b="organizações" className="text-2xl"/><Link href="/pessoas" className="text-xs underline underline-offset-4">Ver histórico</Link></div><div className="grid gap-3 sm:grid-cols-2">{organizationDebts.map(o=><Link key={o.organization.id} href={`/pessoas/organizacoes/${o.organization.id}`} className="card flex items-center gap-3 transition hover:border-ink/20"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E8F0EA]"><Building2 size={18}/></span><span className="min-w-0 flex-1"><b className="block truncate">{o.organization.name}</b><span className="text-xs text-ink/50">{o.pending} cobranças em aberto · {kz(o.totalDue)} por pagar</span></span><ArrowUpRight size={15} className="text-ink/40"/></Link>)}</div></section>}
 
       <div className="grid gap-4 lg:grid-cols-5">
         <section className="rounded-3xl bg-sun p-6 lg:col-span-2">

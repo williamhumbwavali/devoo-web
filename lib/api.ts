@@ -30,3 +30,11 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   }
   return body as T;
 }
+
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  const headers = new Headers(); const token = getAccessToken(); if (token) headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, { method: 'POST', headers, body: form, cache: 'no-store' });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.message || `Pedido falhou (${response.status}).`);
+  return body as T;
+}

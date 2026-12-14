@@ -1,56 +1,56 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Activity, CreditCard, RefreshCw, Users, UserRound, Wallet } from "lucide-react";
+import { Activity, Building2, CreditCard, RefreshCw, Users, Wallet } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { Title } from "@/components/ui";
+import { statusLabel } from "@/lib/status-label";
 
-interface Overview { totalUsers: number; clients: number; admins: number; totalPeople: number; totalDebts: number; totalPayments: number }
-interface AdminUser { id: string; name: string; email: string; role: "cliente" | "admin"; createdAt: string }
-interface UsersPage { items: AdminUser[]; total: number; page: number; limit: number; pages: number }
-const count = (value?: number) => new Intl.NumberFormat("pt-PT").format(value ?? 0);
-const date = (value: string) => new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium" }).format(new Date(value));
+type Overview = {
+  users: { total: number };
+  organizations: { total: number; active: number; pending:number; trial: number; pastDue:number; expired:number };
+  subscriptions: { active: number; trial: number; pending:number; pastDue:number; expired:number };
+  payments: { confirmed:number; pending: number; failed:number; received: number; monthRevenue: number; recent:Array<{id:string;organizationId:string;organizationName?:string;amount:string;status:string;method:string;createdAt:string}> };
+  recent: { organizations: Array<{ id: string; name: string; subscriptionStatus: string; createdAt: string }>; users: Array<{ id: string; name: string; email: string; createdAt: string }>; subscriptions:Array<{id:string;organizationId:string;organizationName?:string;status:string;createdAt:string}> };
+  renewals: Array<{ id: string; name: string; subscriptionEndsAt?: string | null; trialEndsAt?: string | null; subscriptionStatus: string }>;
+};
+const n = (value: number) => new Intl.NumberFormat("pt-PT").format(value ?? 0);
+const kz = (value: number) => `${new Intl.NumberFormat("pt-AO", { maximumFractionDigits: 2 }).format(value ?? 0)} Kz`;
+const date = (value?: string | Date | null) => {
+  if (!value) return "—";
+  const parsed = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "—" : new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium" }).format(parsed);
+};
 
-export default function AdminPage() {
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [users, setUsers] = useState<UsersPage | null>(null);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+export default function AdminOverviewPage() {
+  const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setLoading(true); setError("");
-    try {
-      const [stats, accounts] = await Promise.all([
-        apiRequest<Overview>("/admin/overview"),
-        apiRequest<UsersPage>(`/admin/users?page=${page}&limit=10`),
-      ]);
-      setOverview(stats); setUsers(accounts);
-    } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível carregar os dados da plataforma."); }
-    finally { setLoading(false); }
-  }, [page]);
+  const [loading, setLoading] = useState(true);
+  const load = useCallback(async () => { setLoading(true); setError(""); try { setData(await apiRequest<Overview>("/admin/business/overview")); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar a visão geral."); } finally { setLoading(false); } }, []);
   useEffect(() => { void load(); }, [load]);
-
-  const metrics = [
-    { label: "Contas na plataforma", value: overview?.totalUsers, icon: Users, detail: `${count(overview?.clients)} clientes · ${count(overview?.admins)} admins` },
-    { label: "Clientes", value: overview?.clients, icon: UserRound, detail: "Contas registadas como cliente" },
-    { label: "Pessoas registadas", value: overview?.totalPeople, icon: Users, detail: "Contactos nas contas dos clientes" },
-    { label: "Dívidas", value: overview?.totalDebts, icon: Wallet, detail: "Registos criados na plataforma" },
-    { label: "Pagamentos", value: overview?.totalPayments, icon: CreditCard, detail: "Movimentos registados" },
-    { label: "Administradores", value: overview?.admins, icon: Activity, detail: "Contas com acesso administrativo" },
-  ];
-
-  return <div className="space-y-8">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div><Title a="Painel da" b="plataforma" className="text-4xl" /><p className="mt-2 text-sm text-ink/50">Visão geral das contas e da utilização do Devoo.</p></div><button onClick={() => void load()} disabled={loading} className="btn btn-dark"><RefreshCw size={15} className={loading ? "animate-spin" : ""} />Atualizar</button></div>
-    {error && <div role="alert" className="rounded-xl border border-[#E8C5BF] bg-[#FCEBE8] px-4 py-3 text-sm text-[#8F372D]">{error}</div>}
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {metrics.map(({ label, value, icon: Icon, detail }) => <article key={label} className="card"><div className="flex items-start justify-between"><div className="text-sm text-ink/55">{label}</div><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#E8F0EA]"><Icon size={17} /></span></div><div className="mt-4 text-3xl font-semibold tracking-tight">{loading && !overview ? "—" : count(value)}</div><p className="mt-1 text-xs text-ink/45">{detail}</p></article>)}
-    </section>
-    <section className="card !p-0 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/5 px-5 py-4"><div><h2 className="font-semibold">Contas registadas</h2><p className="mt-0.5 text-xs text-ink/45">Nome, email, papel e data de criação.</p></div><span className="rounded-full bg-ink/5 px-3 py-1 text-xs text-ink/60">{count(users?.total)} contas</span></div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr className="border-b border-ink/5 text-xs text-ink/45">{["Utilizador", "Email", "Papel", "Criada em"].map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr></thead><tbody>
-        {users?.items.map((account) => <tr key={account.id} className="border-b border-ink/5 last:border-0"><td className="px-5 py-4 font-medium">{account.name}</td><td className="px-5 py-4 text-ink/65">{account.email}</td><td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs ${account.role === "admin" ? "bg-sun text-ink" : "bg-[#E8F0EA] text-[#28765D]"}`}>{account.role}</span></td><td className="px-5 py-4 text-ink/55">{date(account.createdAt)}</td></tr>)}
-      </tbody></table></div>
-      {!loading && users?.items.length === 0 && <p className="px-5 py-10 text-center text-sm text-ink/45">Ainda não há contas para mostrar.</p>}
-      <div className="flex items-center justify-between border-t border-ink/5 px-5 py-3 text-xs text-ink/55"><span>Página {users?.page ?? page} de {Math.max(1, users?.pages ?? 1)}</span><div className="flex gap-2"><button className="btn btn-ghost !px-3 !py-1.5" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>Anterior</button><button className="btn btn-ghost !px-3 !py-1.5" disabled={loading || page >= (users?.pages ?? 1)} onClick={() => setPage((p) => p + 1)}>Seguinte</button></div></div>
-    </section>
+  const metrics = data ? [
+    { label: "Utilizadores", value: n(data.users.total), icon: Users, href: "/admin/users" },
+    { label: "Organizações", value: n(data.organizations.total), icon: Building2, href: "/admin/organizations" },
+    { label: "Organizações ativas", value: n(data.organizations.active), icon: Building2, href: "/admin/organizations?status=active" },
+    { label: "Organizações em trial", value: n(data.organizations.trial), icon: Building2, href: "/admin/organizations?status=trial" },
+    { label: "Organizações com pagamento pendente", value: n(data.organizations.pending), icon: Building2, href: "/admin/organizations?status=pending_payment" },
+    { label: "Subscrições ativas", value: n(data.subscriptions.active), icon: CreditCard, href: "/admin/business/subscriptions?status=active" },
+    { label: "Subscrições em trial", value: n(data.subscriptions.trial), icon: CreditCard, href: "/admin/business/subscriptions?status=trial" },
+    { label: "Subscrições pendentes", value: n(data.subscriptions.pending), icon: CreditCard, href: "/admin/business/subscriptions?status=pending_payment" },
+    { label: "Subscrições em atraso", value: n(data.subscriptions.pastDue), icon: CreditCard, href: "/admin/business/subscriptions?status=past_due" },
+    { label: "Subscrições expiradas", value: n(data.subscriptions.expired), icon: CreditCard, href: "/admin/business/subscriptions?status=expired" },
+    { label: "Pagamentos confirmados", value: n(data.payments.confirmed), icon: Wallet, href: "/admin/business/payments?status=confirmed" },
+    { label: "Pagamentos de subscrição pendentes", value: n(data.payments.pending), icon: Wallet, href: "/admin/business/payments?status=pending_confirmation" },
+    { label: "Pagamentos falhados", value: n(data.payments.failed), icon: Wallet, href: "/admin/business/payments?status=rejected" },
+    { label: "Receita de subscrições", value: kz(data.payments.received), icon: Wallet, href: "/admin/business/payments?status=confirmed" },
+    { label: "Receita de subscrições deste mês", value: kz(data.payments.monthRevenue), icon: Activity, href: "/admin/business/payments?period=month" },
+  ] : [];
+  const activity = [...(data?.recent.users.map(u => ({ id: `user-${u.id}`, title: `${u.name} criou uma conta`, detail: u.email, when: u.createdAt, href: "/admin/users" })) ?? []), ...(data?.recent.organizations.map(o => ({ id: `org-${o.id}`, title: `Organização ${o.name} registada`, detail: `Estado: ${statusLabel(o.subscriptionStatus)}`, when: o.createdAt, href: `/admin/organizations/${o.id}` })) ?? []), ...(data?.recent.subscriptions.map(s => ({ id: `sub-${s.id}`, title: `Subscrição de ${s.organizationName??s.organizationId}`, detail: `Estado: ${statusLabel(s.status)}`, when: s.createdAt, href: "/admin/business/subscriptions" })) ?? []), ...(data?.payments.recent.map(p => ({ id: `payment-${p.id}`, title: `Pagamento de ${p.organizationName??p.organizationId}`, detail: `${kz(Number(p.amount))} · ${statusLabel(p.status)}`, when: p.createdAt, href: "/admin/business/payments" })) ?? [])].sort((a, b) => +new Date(b.when) - +new Date(a.when)).slice(0, 8);
+  return <div className="space-y-7">
+    <header className="flex flex-wrap items-end justify-between gap-4"><div><Title a="Visão geral da" b="Devoo" className="text-4xl"/><p className="mt-2 text-sm text-ink/55">Indicadores de utilizadores, organizações e subscrições.</p></div><button onClick={() => void load()} disabled={loading} className="btn btn-dark"><RefreshCw size={15} className={loading ? "animate-spin" : ""}/>Atualizar</button></header>
+    {error && <p role="alert" className="rounded-xl bg-[#FCEBE8] p-3 text-sm text-late">{error}</p>}
+    <section aria-label="Indicadores principais" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(({ label, value, icon: Icon, href }) => <Link href={href} key={label} className="card transition hover:border-ink/20"><div className="flex items-start justify-between gap-3"><span className="text-sm text-ink/55">{label}</span><Icon size={18} className="text-[#28765D]"/></div><p className="mt-4 text-2xl font-semibold">{loading && !data ? "—" : value}</p></Link>)}<p className="text-xs text-ink/45 sm:col-span-2 xl:col-span-4">A receita apresentada inclui apenas subscrições pagas à Devoo; exclui os valores cobrados pelas organizações aos seus membros.</p></section>
+    <section className="grid gap-4 lg:grid-cols-2"><article className="card"><div className="flex items-center gap-2"><Activity size={17}/><h2 className="font-semibold">Atividade recente</h2></div><div className="mt-3 divide-y divide-ink/5">{activity.map(a => <Link href={a.href} key={a.id} className="flex items-start justify-between gap-3 py-3 text-sm"><span><b className="block font-medium">{a.title}</b><span className="text-xs text-ink/50">{a.detail}</span></span><time className="shrink-0 text-xs text-ink/45">{date(a.when)}</time></Link>)}{!activity.length && <p className="py-6 text-sm text-ink/45">Sem atividade recente.</p>}</div></article>
+      <article className="card"><div className="flex items-center gap-2"><CreditCard size={17}/><h2 className="font-semibold">Organizações a renovar</h2></div><p className="mt-1 text-xs text-ink/50">Períodos de teste e subscrições de organizações com término nos próximos 30 dias.</p><div className="mt-3 divide-y divide-ink/5">{data?.renewals.map(o => <Link href={`/admin/organizations/${o.id}`} key={o.id} className="flex justify-between gap-3 py-3 text-sm"><span><b className="block font-medium">{o.name}</b><span className="text-xs text-ink/50">{statusLabel(o.subscriptionStatus)}</span></span><time className="text-xs text-ink/50">{date(o.subscriptionEndsAt ?? o.trialEndsAt)}</time></Link>)}{!data?.renewals.length && <p className="py-6 text-sm text-ink/45">Sem renovações próximas.</p>}</div></article></section>
   </div>;
 }

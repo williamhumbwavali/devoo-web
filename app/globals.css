@@ -19,4 +19,9 @@ body { @apply bg-canvas text-ink font-sans antialiased; min-height: 100vh; backg
 .auth-preview:hover { transform: none; }
 .scrollbar-hidden { scrollbar-width: none; -ms-overflow-style: none; }
 .scrollbar-hidden::-webkit-scrollbar { display: none; }
+.devoo-sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(25, 61, 51, .28) transparent; }
+.devoo-sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.devoo-sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.devoo-sidebar-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(25, 61, 51, .24); }
+.devoo-sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(25, 61, 51, .4); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
