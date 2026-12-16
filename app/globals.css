@@ -2,7 +2,7 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 body { @apply bg-canvas text-ink font-sans antialiased; min-height: 100vh; background-attachment: fixed; }
 @layer components {
-  .card { @apply rounded-2xl border border-[#E5EAE5] bg-white p-5; }
+  .card { @apply min-w-0 rounded-2xl border border-[#E5EAE5] bg-white p-5; }
   .label { @apply mb-1.5 block text-xs font-medium text-ink/65; }
   .input { @apply w-full rounded-xl border border-[#DDE4DE] bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-ink/35 focus:border-[#28765D] focus:ring-4 focus:ring-[#28765D]/10; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#28765D]/20 disabled:opacity-40; }
@@ -11,6 +11,23 @@ body { @apply bg-canvas text-ink font-sans antialiased; min-height: 100vh; backg
   .btn-ghost { @apply border border-[#DDE4DE] bg-white text-ink hover:border-[#C5D2C8] hover:bg-[#F5F8F5]; }
   .btn-icon { @apply inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8E3] bg-white text-ink/70 transition hover:bg-[#F2F6F2] hover:text-ink; }
 }
+/* Content containment: financial values and user-provided text must never
+   change the width of a card or force neighbouring controls off-screen. */
+@layer utilities {
+  .card, article, section, .input, table, td, th { min-width: 0; }
+  .card *, article *, section * { max-width: 100%; }
+  .card b, .card strong, article b, article strong { overflow-wrap: anywhere; word-break: break-word; }
+  p, span, dt, dd, li, a, button { overflow-wrap: anywhere; }
+  .text-right { min-width: 0; }
+  .flex-1, [class*="flex-1"] { min-width: 0; }
+  .grid > * { min-width: 0; }
+}
+.financial-metric-card, .financial-summary-card { display: flex; min-width: 0; max-width: 100%; flex-direction: column; align-items: flex-start; }
+.financial-metric-label, .financial-summary-label { display: block; width: 100%; color: rgb(15 36 28 / .55); font-size: .6875rem; line-height: 1rem; }
+.financial-metric-value { display: block; width: 100%; min-width: 0; max-width: 100%; margin-top: .3rem; font-size: clamp(1rem, 1.25vw, 1.125rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; word-break: break-word; }
+.financial-summary-value { display: block; width: 100%; min-width: 0; max-width: 100%; margin-top: .35rem; font-size: clamp(1.4rem, 2vw, 1.75rem); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; word-break: break-word; }
+.financial-summary-detail { display: block; width: 100%; min-width: 0; margin-top: .4rem; color: rgb(15 36 28 / .4); font-size: .75rem; line-height: 1.2; overflow-wrap: anywhere; }
+.financial-value { display: block; width: 100%; min-width: 0; max-width: 100%; font-size: clamp(1.5rem, 2.2vw, 2.25rem); line-height: 1.15; overflow-wrap: anywhere; word-break: break-word; }
 .auth-page { background: radial-gradient(ellipse at 7% 0%, #e3f0e5 0%, transparent 40%), #f4f6f3; }
 .auth-muted { color: #85918a; }
 .brand-mark { display: block; width: 40px; height: 40px; flex: none; border-radius: 13px; }

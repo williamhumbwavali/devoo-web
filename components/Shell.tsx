@@ -45,8 +45,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const canView = ready && user && (path === "/conta" || ((user.role === "admin") === isAdminRoute));
   if (!canView) return <main className="grid min-h-screen place-items-center text-sm text-ink/45">A carregar a sua conta…</main>;
 
-  const clientNav=managedOrganizationCount>0||organizationDebts.length===0?CLIENT_NAV:CLIENT_NAV.filter(item=>item.href!=="/business");
-  const nav = user.role === "admin" ? ADMIN_NAV : clientNav;
+  const nav = user.role === "admin" ? ADMIN_NAV : CLIENT_NAV;
   const activeHref = nav.filter(({ href }) => path === href || (href !== "/" && path.startsWith(`${href}/`))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const pend = debts.filter((d) => remainingOf(d) > 0).length;
   const account = <div className="flex items-center gap-3 border-t border-ink/10 pt-4">{user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sun text-sm font-semibold">{user.name?.slice(0, 1).toUpperCase() ?? "U"}</span>}<div className="min-w-0 flex-1"><b className="block truncate text-sm font-medium">{user.name}</b><span className="block truncate text-xs text-ink/45">{user.email}</span></div><button onClick={logout} className="btn-icon" title="Terminar sessão" aria-label="Terminar sessão"><LogOut size={16} /></button></div>;

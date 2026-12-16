@@ -35,7 +35,7 @@ export default function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="grid flex-1 grid-cols-1 gap-6 sm:grid-cols-3">
           {[["Total", "a receber", m.receber, "text-ink"], ["Total", "a pagar", m.pagar, "text-ink"], ["Saldo", "líquido", net, net < 0 ? "text-late" : "text-ink"]].map(([a, b, v, c]) => (
-            <div key={b as string}><Title a={a as string} b={b as string} className="text-sm" /><div className={`mt-2 text-3xl font-semibold tracking-tight sm:text-4xl ${c}`}>{kz(v as number)}</div></div>
+            <div key={b as string} className="min-w-0"><Title a={a as string} b={b as string} className="text-sm" /><div className={`financial-value mt-2 font-semibold tracking-tight ${c}`}>{kz(v as number)}</div></div>
           ))}
         </div>
         <button onClick={() => setUI({ form: { open: true } })} className="btn btn-dark"><Plus size={16} />Nova dívida</button>
@@ -43,7 +43,7 @@ export default function Dashboard() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {[['Total recebido',kz(m.totalReceived),''],['Total pago',kz(m.totalPaid),''],["Dívidas pendentes", m.pendingCount, kz(m.pendingAmount)], ["Em atraso", m.lateCount, kz(m.sum(m.late)+organizationDebts.reduce((n,o)=>n+o.totalOverdue,0)+managedBusiness.totalOverdue)], ["Liquidadas", m.paid, "registos totalmente pagos"]].map(([t, n, s]) => (
-          <div key={t as string} className="card flex items-center justify-between"><div><div className="text-sm text-ink/55">{t}</div><div className="mt-1 text-xs text-ink/40">{s}</div></div><div className={`text-4xl font-semibold ${t === "Em atraso" && (n as number) > 0 ? "text-late" : ""}`}>{n}</div></div>
+          <div key={t as string} className="card financial-summary-card"><div className="financial-summary-label">{t}</div><div className={`financial-summary-value ${t === "Em atraso" && (n as number) > 0 ? "text-late" : ""}`}>{n}</div><div className="financial-summary-detail">{s}</div></div>
         ))}
       </div>
 

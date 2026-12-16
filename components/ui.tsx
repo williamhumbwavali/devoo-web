@@ -9,17 +9,28 @@ export function Title({ a, b, className = "" }: { a: string; b?: string; classNa
   return <h2 className={`font-semibold leading-[1.05] tracking-tight ${className}`}>{a}{b && <span className="block text-ink/35">{b}</span>}</h2>;
 }
 export function Modal({ open, onClose, a, b, children, wide }: { open: boolean; onClose: () => void; a: string; b?: string; children: ReactNode; wide?: boolean }) {
-  useEffect(() => { if (!open) return; const h = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, [open, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (!open) return; previousFocus.current = document.activeElement as HTMLElement; const focusable = dialogRef.current?.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex='-1'])"); (focusable ?? dialogRef.current)?.focus(); return () => { previousFocus.current?.focus?.(); }; }, [open]);
+  useEffect(() => { if (!open) return; const h = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } if (e.key === "Tab") { const nodes = [...(dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex='-1'])") ?? [])]; if (!nodes.length) { e.preventDefault(); return; } const first = nodes[0], last = nodes[nodes.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } } }; window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, [open, onClose]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#14251f]/45 p-0 backdrop-blur-[3px] sm:items-center sm:p-4" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={`${a} ${b ?? ""}`} className={`animate-pop scrollbar-hidden relative w-full ${wide ? "max-w-2xl" : "max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-3xl border border-white bg-white p-6 shadow-[0_24px_80px_-24px_rgba(15,36,28,.34)] sm:rounded-3xl sm:p-8`} onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="devoo-dialog-title" className={`animate-pop scrollbar-hidden relative w-full ${wide ? "max-w-2xl" : "max-w-lg"} max-h-[92vh] min-w-0 overflow-y-auto rounded-t-3xl border border-white bg-white p-6 shadow-[0_24px_80px_-24px_rgba(15,36,28,.34)] sm:rounded-3xl sm:p-8`} onMouseDown={(e) => e.stopPropagation()}>
         <button onClick={onClose} aria-label="Fechar" className="btn-icon absolute right-5 top-5 z-10"><X size={16} /></button>
-        <Title a={a} b={b} className="mb-6 pr-12 text-3xl" />
+        <div id="devoo-dialog-title"><Title a={a} b={b} className="mb-6 pr-12 text-3xl break-words" /></div>
         {children}
       </div>
     </div>
   );
+}
+export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel = "Confirmar", busy = false, error, confirmDisabled = false }: { open: boolean; onClose: () => void; onConfirm: () => void | Promise<void>; title: string; description: ReactNode; confirmLabel?: string; busy?: boolean; error?: string; confirmDisabled?: boolean }) {
+  return <Modal open={open} onClose={busy ? () => {} : onClose} a={title}><div className="mb-6 break-words text-sm leading-6 text-ink/70">{description}</div>{error&&<p role="alert" className="mb-4 rounded-xl bg-[#FCEBE8] px-3 py-2 text-sm text-late">{error}</p>}<div className="flex flex-wrap justify-end gap-2"><button className="btn btn-ghost" onClick={onClose} disabled={busy}>Cancelar</button><button className="btn bg-late text-white hover:brightness-95" onClick={() => void onConfirm()} disabled={busy||confirmDisabled}>{busy ? "A processar…" : confirmLabel}</button></div></Modal>;
+}
+export function PromptDialog({ open, onClose, onConfirm, title, label, initialValue = "", placeholder, confirmLabel = "Guardar", busy = false }: { open: boolean; onClose: () => void; onConfirm: (value: string) => void | Promise<void>; title: string; label: string; initialValue?: string; placeholder?: string; confirmLabel?: string; busy?: boolean }) {
+  const [value, setValue] = useState(initialValue);
+  useEffect(() => { if (open) setValue(initialValue); }, [open, initialValue]);
+  return <Modal open={open} onClose={busy?()=>{}:onClose} a={title}><label className="label">{label}<textarea autoFocus className="input min-h-[90px] resize-y" value={value} onChange={e => setValue(e.target.value)} placeholder={placeholder} /></label><div className="mt-5 flex flex-wrap justify-end gap-2"><button className="btn btn-ghost" onClick={onClose} disabled={busy}>Cancelar</button><button className="btn btn-dark" onClick={() => void onConfirm(value)} disabled={busy || !value.trim()}>{busy ? "A processar…" : confirmLabel}</button></div></Modal>;
 }
 export function StatusBadge({ s }: { s: Status }) {
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLE[s]}`}>{STATUS_LABEL[s]}</span>;

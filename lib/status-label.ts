@@ -5,7 +5,7 @@ const labels: Record<string, string> = {
   suspended: "Suspensa", confirmed: "Confirmado", processing: "Em processamento", draft: "Rascunho",
   rejected: "Rejeitado", accepted: "Aceite", declined: "Recusado", removed: "Removido", cliente: "Conta pessoal", member: "Membro", admin: "Administrador", owner: "Proprietário",
   monthly: "Mensal", quarterly: "Trimestral", semiannual: "Semestral", annual: "Anual", weekly: "Semanal",
-  bank_transfer: "Transferência bancária", multicaixa_express: "Multicaixa Express", momenu_mcx: "Multicaixa Express (MoMenu)", in_person: "Pagamento presencial", other: "Outro método",
+  bank_transfer: "Transferência bancária", multicaixa_express: "Multicaixa Express", momenu_mcx: "Multicaixa Express", in_person: "Pagamento presencial", other: "Outro método",
   invitation: "Convite", queued: "Na fila", sent: "Enviado", delivered: "Entregue", read: "Lido", settled: "Liquidada",
   "invoice.created": "Cobrança criada", "payment.submitted": "Pagamento enviado", "payment.confirmed": "Pagamento confirmado",
   "payment.rejected": "Pagamento rejeitado", "plan.created": "Plano criado", "plan.updated": "Plano atualizado",
