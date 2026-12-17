@@ -1,6 +1,13 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api").replace(/\/$/, "");
 const TOKEN_KEY = "devoo:access-token";
 
+export class ApiRequestError extends Error {
+  constructor(message: string, readonly status?: number, readonly code?: string) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 export function getAccessToken() {
   return typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY);
 }
@@ -20,13 +27,13 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   try {
     response = await fetch(`${API_URL}${path.startsWith("/") ? path : `/${path}`}`, { ...options, headers, cache: "no-store" });
   } catch {
-    throw new Error(`Não foi possível ligar à API em ${API_URL}. Confirme se o backend está em execução.`);
+    throw new ApiRequestError(`Não foi possível ligar à API em ${API_URL}. Confirme se o backend está em execução.`);
   }
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event("devoo:unauthorized"));
     const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
-    throw new Error(message || `Pedido falhou (${response.status}).`);
+    throw new ApiRequestError(message || `Pedido falhou (${response.status}).`, response.status, typeof body?.code === "string" ? body.code : undefined);
   }
   return body as T;
 }
